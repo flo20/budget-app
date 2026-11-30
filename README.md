@@ -86,7 +86,7 @@ Tally is an evolving personal finance application. Version 2 will focus on impro
 
 ### Planned Features
 
-- [ ] **Custom categories** : Create and manage personalized income and expense categories.
+- [x] **Custom categories** : Create and manage personalized income and expense categories.
 - [ ] **Pagination** : Allow pagination for longer ledger activity list.
 - [ ] **Recurring transactions** : Automatically generate scheduled income and expenses.
 - [ ] **Financial forecasting** : Project future cash flow based on historical spending and upcoming payments.
