@@ -19,7 +19,7 @@ export default function AllocationForm({
 	budgetMonth,
 	selectedCategory,
 	setSelectedCategory,
-	setbudgetMonthlyLimit,
+	setBudgetMonthlyLimit,
 	onSuccess,
 	budgetMonthlyLimit,
 	limitInputRef,
@@ -100,7 +100,7 @@ export default function AllocationForm({
 						name="monthlyLimit"
 						type="number"
 						value={budgetMonthlyLimit ?? ''}
-						onChange={(event) => setbudgetMonthlyLimit(event.target.value)}
+						onChange={(event) => setBudgetMonthlyLimit(event.target.value)}
 						min="0.01"
 						step="0.01"
 						placeholder="Monthly limit"
