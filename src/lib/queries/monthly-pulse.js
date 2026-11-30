@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { requireUser } from '../auth/require-user'
+import { getPeriodRange } from '../constants/periods'
 
 function getNextMonthStart(budgetMonth) {
 	const [year, month] = budgetMonth.split('-').map(Number)
@@ -13,31 +14,26 @@ function getNextMonthStart(budgetMonth) {
 	return new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10)
 }
 
-export async function getMonthlyPulse(budgetMonth) {
+export async function getMonthlyPulse(budgetMonth,period) {
 	const { supabase, user } = await requireUser()
 
 	if (!/^\d{4}-(0[1-9]|1[0-2])-01$/.test(budgetMonth)) {
 		throw new Error('A valid month is required.')
 	}
 
-	const nextMonth = getNextMonthStart(budgetMonth)
+    const { start, end } = getPeriodRange(period, budgetMonth)
+
+    let transactionsQuery = supabase
+			.from('transactions')
+			.select('id, amount, transaction_type, transaction_date')
+			.eq('user_id', user.id)
+
+	if (start) transactionsQuery = transactionsQuery.gte('transaction_date', start)
+    if (end) transactionsQuery = transactionsQuery.lt('transaction_date', end)
 
 	const [transactionsResult, assetsResult, liabilitiesResult] =
 		await Promise.all([
-			supabase
-				.from('transactions')
-				.select(
-					`
-				id,
-				amount,
-				transaction_type,
-				transaction_date
-			`,
-				)
-				.eq('user_id', user.id)
-				.gte('transaction_date', budgetMonth)
-				.lt('transaction_date', nextMonth),
-
+			transactionsQuery,
 			supabase
 				.from('assets')
 				.select(

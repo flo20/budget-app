@@ -1,18 +1,19 @@
 'use client'
 
-import { useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { periodButtons, PERIODS } from '@/lib/constants/periods'
+import {
+	periodButtons,
+	PERIODS,
+	DEFAULT_PERIOD,
+	toPeriodParam,
+} from '@/lib/constants/periods'
 
 import styles from './SubNav.module.scss'
 
-export default function SubNav({ budgetMonth }) {
+export default function SubNav({ budgetMonth, period = DEFAULT_PERIOD }) {
 	const router = useRouter()
 	const searchParams = useSearchParams()
-
-	const [period, setPeriod] = useState(PERIODS.MONTHLY)
-	const [viewMode, setViewMode] = useState(PERIODS.MONTHLY)
 
 	const [year, month] = budgetMonth.split('-').map(Number)
 	const date = new Date(year, month - 1, 1)
@@ -27,9 +28,23 @@ export default function SubNav({ budgetMonth }) {
 	const isYearly = period === PERIODS.YEARLY
 	const isLifetime = period === PERIODS.LIFETIME
 
-	const updatePeriod = (newPeriod) => {
-		setPeriod(newPeriod)
-		setViewMode(newPeriod)
+	function updatePeriod(newPeriod) {
+		if (newPeriod === period) return
+
+		const params = new URLSearchParams(searchParams.toString())
+
+		// Monthly is the default, so keep the URL clean by omitting it.
+		if (newPeriod === DEFAULT_PERIOD) {
+			params.delete('period')
+		} else {
+			params.set('period', toPeriodParam(newPeriod))
+		}
+
+		const query = params.toString()
+
+		router.push(query ? `/dashboard?${query}` : '/dashboard', {
+			scroll: false,
+		})
 	}
 
 	function changeYear(delta) {
@@ -86,7 +101,7 @@ export default function SubNav({ budgetMonth }) {
 			<div className={styles.controls}>
 				<div className={styles.periodSelector}>
 					{periodButtons.map((periodButton) => {
-						const isActive = viewMode === periodButton.value
+						const isActive = period === periodButton.value
 						return (
 							<button
 								type="button"

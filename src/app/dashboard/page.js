@@ -14,6 +14,7 @@ import OutLook from '@/components/Chart/Outlook'
 import { redirect } from 'next/navigation'
 import { requireUser } from '@/lib/auth/require-user'
 import { normalizeMonth, toBudgetMonth } from '@/lib/utils/month'
+import { normalizePeriod } from '@/lib/constants/periods'
 import { getCategories } from '@/lib/queries/categories'
 
 import '@/app/globals.css'
@@ -23,6 +24,7 @@ export default async function DashBoard({ searchParams }) {
 
 	const params = await searchParams
 	const budgetMonth = toBudgetMonth(normalizeMonth(params?.month))
+	const period = normalizePeriod(params?.period)
 
     const categories = await getCategories()
 
@@ -37,8 +39,14 @@ export default async function DashBoard({ searchParams }) {
 				categories={categories}
 			/>
 			<section className="pageContainer dashboardPage">
-				<SubNav budgetMonth={budgetMonth} />
-				<MonthlyPulse budgetMonth={budgetMonth} />
+				<SubNav
+					budgetMonth={budgetMonth}
+					period={period}
+				/>
+				<MonthlyPulse
+					budgetMonth={budgetMonth}
+					period={period}
+				/>
 				<div className="contentWrapper">
 					<div className="leftCol">
 						<OutLook budgetMonth={budgetMonth} />

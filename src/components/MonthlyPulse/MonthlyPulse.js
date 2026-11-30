@@ -1,26 +1,34 @@
 import { getMonthlyPulse } from '@/lib/queries/monthly-pulse'
 import { buildMonthlyPulseSummary } from '@/lib/dashboard/monthly-pulse-summary'
 import { formatCompactCurrency, formatMonth } from '@/lib/utils/format'
+import { PERIODS } from '@/lib/constants/periods'
 
 import styles from './MonthlyPulse.module.scss'
 
-export default async function MonthlyPulse({ budgetMonth }) {
-	const data = await getMonthlyPulse(budgetMonth)
+export default async function MonthlyPulse({ budgetMonth, period }) {
+	const data = await getMonthlyPulse(budgetMonth, period)
 	const summary = buildMonthlyPulseSummary(data)
 
-    const getValueClass = (value) => {
-			if (value > 0) return styles.positive
-			if (value < 0) return styles.negative
+	const getValueClass = (value) => {
+		if (value > 0) return styles.positive
+		if (value < 0) return styles.negative
 
-			return ''
-		}
+		return ''
+	}
+
+	const periodLabel =
+		period === PERIODS.LIFETIME
+			? 'All-time'
+			: period === PERIODS.YEARLY
+				? budgetMonth.slice(0, 4) 
+				: formatMonth(budgetMonth)
 
 	return (
 		<section
 			className={styles.container}
 			aria-label="Monthly financial summary">
 			<article className={styles.metric}>
-				<p>{formatMonth(budgetMonth)} income</p>
+				<p>{periodLabel} income</p>
 				<strong>{formatCompactCurrency(summary.income)}</strong>
 			</article>
 
