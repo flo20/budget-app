@@ -25,34 +25,14 @@ export default function AllocationForm({
 	limitInputRef,
 }) {
 	const [showCategoryForm, setShowCategoryForm] = useState(false)
-	const [createdCategories, setCreatedCategories] = useState([])
-
-	const handleAllocationSuccess = useCallback(() => {
-		setCreatedCategories([])
-		onSuccess?.()
-	}, [onSuccess])
 
 	const { formAction, isPending, error } = useFormAction(
 		setBudgetAllocation,
-		handleAllocationSuccess,
-	)
-
-	const categories = Array.from(
-		new Map(
-			[...availableCategories, ...createdCategories].map((category) => [
-				category.id,
-				category,
-			]),
-		).values(),
+		onSuccess,
 	)
 
 	const handleCategoryCreated = useCallback(
 		(newCategory) => {
-			setCreatedCategories((previous) => [
-				...previous.filter((category) => category.id !== newCategory.id),
-				newCategory,
-			])
-
 			setSelectedCategory(newCategory.name)
 			setShowCategoryForm(false)
 		},
@@ -80,7 +60,7 @@ export default function AllocationForm({
 					<CategorySelect
 						id="allocation-category"
 						placeholder="Category"
-						categories={categories}
+						categories={availableCategories}
 						type="expense"
 						value={selectedCategory}
 						onChange={setSelectedCategory}

@@ -29,24 +29,11 @@ export default function NewEntryForm({ closeModal, categories = [] }) {
 	const [notes, setNotes] = useState('')
 
 	const [category, setCategory] = useState('')
-	const [createdCategories, setCreatedCategories] = useState([])
 	const [showCategoryForm, setShowCategoryForm] = useState(false)
 
 	const isExpense = entryType === 'expense'
 
-	const availableCategories = Array.from(
-		new Map(
-			[...categories, ...createdCategories].map((item) => [item.id, item]),
-		).values(),
-	)
-
-	const handleCreateCategory = () => {
-		setShowCategoryForm(true)
-	}
-
 	const handleCategoryCreated = (newCategory) => {
-		setCreatedCategories((previous) => [...previous, newCategory])
-
 		setCategory(newCategory.name)
 		setShowCategoryForm(false)
 	}
@@ -129,7 +116,7 @@ export default function NewEntryForm({ closeModal, categories = [] }) {
 					label="Category"
 					htmlFor="category">
 					<CategorySelect
-						categories={availableCategories}
+						categories={categories}
 						type={entryType}
 						value={category}
 						onChange={setCategory}
