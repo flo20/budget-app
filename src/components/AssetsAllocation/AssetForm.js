@@ -1,7 +1,7 @@
 'use client'
 
 import { useFormAction } from '../hooks/useFormActions'
-import { useModal } from '@/app/providers/GlobalProvider'
+import { useModal, MODALS } from '@/app/providers/GlobalProvider'
 import { createAsset } from '@/app/actions/assets'
 import { ASSET_TYPES } from '@/lib/constants/asset-allocation'
 
@@ -18,7 +18,7 @@ import {
 } from '@/components/Form'
 
 export default function AssetForm() {
-	const { closeAssetModal } = useModal()
+	const { close: closeAssetModal } = useModal(MODALS.ASSET)
 
 	const { formAction, isPending, error } = useFormAction(
 		createAsset,

@@ -1,14 +1,27 @@
 'use client'
 
 import {
-	useEffect,
-	useState,
+	createContext,
 	useCallback,
 	useContext,
-	createContext,
+	useEffect,
+	useMemo,
+	useState,
 } from 'react'
 
-const GlobalContext = createContext(undefined)
+// Every modal in the app has a name here. Adding a modal = adding one line.
+export const MODALS = Object.freeze({
+	ENTRY: 'entry',
+	LIABILITY: 'liability',
+	PINNED: 'pinned',
+	ASSET: 'asset',
+	GOAL: 'goal',
+})
+
+// Two separate contexts: a theme change only re-renders theme consumers,
+// and opening a modal only re-renders modal consumers.
+const ThemeContext = createContext(null)
+const ModalContext = createContext(null)
 
 function getInitialTheme() {
 	if (typeof window === 'undefined') {
@@ -22,10 +35,8 @@ function getInitialTheme() {
 	}
 }
 
-export default function ThemeProvider({ children }) {
+function ThemeProvider({ children }) {
 	const [theme, setTheme] = useState(getInitialTheme)
-	const [activeModal, setActiveModal] = useState(null)
-	const [mounted, setMounted] = useState(false)
 
 	useEffect(() => {
 		document.documentElement.setAttribute('data-theme', theme)
@@ -35,94 +46,76 @@ export default function ThemeProvider({ children }) {
 		} catch (_) {}
 	}, [theme])
 
-	const callbackTheme = useCallback((next) => setTheme(next), [])
-
 	const toggleTheme = useCallback(
 		() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light')),
 		[],
 	)
 
-	//Theme Mount
-	const mountDoc = () => setMounted(true)
+	// useMemo keeps the same object between renders unless `theme` changes,
+	// so consumers don't re-render just because this provider did.
+	const value = useMemo(
+		() => ({ theme, setTheme, toggleTheme }),
+		[theme, toggleTheme],
+	)
 
-	//Modal controls
+	return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+}
+
+function ModalProvider({ children }) {
+	const [activeModal, setActiveModal] = useState(null)
+
 	const openModal = useCallback((name) => setActiveModal(name), [])
-	const closeModal = useCallback(() => setActiveModal(null), [])
 
-	//New Entry Modal
-	const showEntryModal = activeModal === 'entry'
-	const openEntryModal = () => openModal('entry')
-	const closeEntryModal = () => closeModal()
+	// Only closes `name` if it is the open one, so a stale close call
+	// from one modal can never shut a different modal.
+	const closeModal = useCallback(
+		(name) =>
+			setActiveModal((current) => (current === name ? null : current)),
+		[],
+	)
 
-    //Liabilities Modal
-	const showLiabilityModal = activeModal === 'liability'
-	const openLiabilityModal = () => openModal('liability')
-	const closeLiabilityModal = () => closeModal()
+	const value = useMemo(
+		() => ({ activeModal, openModal, closeModal }),
+		[activeModal, openModal, closeModal],
+	)
 
-	//Pinned Payment Modal
-	const showPinnedModal = activeModal === 'pinned'
-	const openPinnedModal = () => openModal('pinned')
-	const closePinnedModal = () => closeModal()
+	return <ModalContext.Provider value={value}>{children}</ModalContext.Provider>
+}
 
-	//Asset Modal
-	const showAssetModal = activeModal === 'asset'
-	const openAssetModal = () => openModal('asset')
-	const closeAssetModal = () => closeModal()
-
-	// Savings Goal Modal
-	const showGoalModal = activeModal === 'goal'
-	const openGoalModal = () => openModal('goal')
-	const closeGoalModal = () => closeModal()
-
-	// Contribute Modal
-	const showContributeModal = activeModal === 'contribute'
-	const openContributeModal = () => openModal('contribute')
-	const closeContributeModal = () => closeModal()
-
+export default function GlobalProvider({ children }) {
 	return (
-		<GlobalContext.Provider
-			value={{
-				theme,
-				callbackTheme,
-				toggleTheme,
-				mounted,
-				mountDoc,
-				showEntryModal,
-				openEntryModal,
-				closeEntryModal,
-				showPinnedModal,
-				openPinnedModal,
-				closePinnedModal,
-				showAssetModal,
-				openAssetModal,
-				closeAssetModal,
-				showGoalModal,
-				openGoalModal,
-				closeGoalModal,
-				showContributeModal,
-				openContributeModal,
-				closeContributeModal,
-				showLiabilityModal,
-				openLiabilityModal,
-				closeLiabilityModal,
-			}}>
-			{children}
-		</GlobalContext.Provider>
+		<ThemeProvider>
+			<ModalProvider>{children}</ModalProvider>
+		</ThemeProvider>
 	)
 }
 
 export function useTheme() {
-	const themeContext = useContext(GlobalContext)
-	if (!themeContext) throw new Error('useTheme must be inside <ThemeProvider>')
-	return themeContext
+	const context = useContext(ThemeContext)
+	if (!context) throw new Error('useTheme must be inside <GlobalProvider>')
+	return context
 }
-export function useModal() {
-	const modalContext = useContext(GlobalContext)
-	if (!modalContext) throw new Error('useModal must be inside <ThemeProvider>')
-	return modalContext
-}
-export function useMount() {
-	const moountContext = useContext(GlobalContext)
-	if (!moountContext) throw new Error('useMount must be inside <ThemeProvider>')
-	return moountContext
+
+// Usage: const { isOpen, open, close } = useModal(MODALS.ASSET)
+export function useModal(name) {
+	const context = useContext(ModalContext)
+	if (!context) throw new Error('useModal must be inside <GlobalProvider>')
+
+	// A typo like MODALS.ASSETS is `undefined` in plain JS, and every mistyped
+	// modal would then share that "name". Fail loudly in development instead.
+	if (
+		process.env.NODE_ENV !== 'production' &&
+		!Object.values(MODALS).includes(name)
+	) {
+		throw new Error(`useModal: unknown modal name "${name}". Add it to MODALS.`)
+	}
+
+	const { activeModal, openModal, closeModal } = context
+
+	// Stable references: safe to use as useEffect dependencies
+	// (Modal's Escape listener, useFormAction's onSuccess).
+	const open = useCallback(() => openModal(name), [openModal, name])
+	const close = useCallback(() => closeModal(name), [closeModal, name])
+
+	return { isOpen: activeModal === name, open, close }
 }

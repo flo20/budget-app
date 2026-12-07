@@ -2,8 +2,9 @@
 
 import Link from 'next/link'
 
-import { useEffect, useState } from 'react'
-import { useTheme, useModal, useMount } from '@/app/providers/GlobalProvider'
+import { useState } from 'react'
+import { useTheme, useModal, MODALS } from '@/app/providers/GlobalProvider'
+import { useIsClient } from '@/components/hooks/useIsClient'
 import { useRouter, usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
@@ -26,8 +27,8 @@ export default function NavBar({ user, categories }) {
 	const isDashboardPage = pathname.startsWith('/dashboard')
 
 	const { theme, toggleTheme } = useTheme()
-	const { showEntryModal, openEntryModal, closeEntryModal } = useModal()
-	const { mounted, mountDoc } = useMount()
+	const entryModal = useModal(MODALS.ENTRY)
+	const isClient = useIsClient()
 
 	const router = useRouter()
 
@@ -41,8 +42,6 @@ export default function NavBar({ user, categories }) {
 		router.replace('/')
 		router.refresh()
 	}
-
-	useEffect(mountDoc, [mountDoc])
 
 	return (
 		<>
@@ -77,10 +76,8 @@ export default function NavBar({ user, categories }) {
 							<div className={styles.actions}>
 								<button
 									type="button"
-									onClick={openEntryModal}
-									className={styles.newEntryButton}
-									//id="modal-title"
-								>
+									onClick={entryModal.open}
+									className={styles.newEntryButton}>
 									<span className={styles.newEntryIcon}>＋</span>
 									<span className={styles.newEntryText}>New Entry</span>
 								</button>
@@ -89,7 +86,7 @@ export default function NavBar({ user, categories }) {
 									onClick={toggleTheme}
 									className={styles.themeButton}
 									aria-label="Toggle theme">
-									{mounted ? (
+									{isClient ? (
 										theme === 'light' ? (
 											<MoonIcon />
 										) : (
@@ -109,7 +106,7 @@ export default function NavBar({ user, categories }) {
 								onClick={toggleTheme}
 								className={styles.themeButton}
 								aria-label="Toggle theme">
-								{mounted ? (
+								{isClient ? (
 									theme === 'light' ? (
 										<MoonIcon />
 									) : (
@@ -139,11 +136,10 @@ export default function NavBar({ user, categories }) {
 			</nav>
 			{isDashboardPage && (
 				<Modal
-					showModal={showEntryModal}
-					closeModal={closeEntryModal}
-					mounted={mounted}>
+					showModal={entryModal.isOpen}
+					closeModal={entryModal.close}>
 					<NewEntryForm
-						closeModal={closeEntryModal}
+						closeModal={entryModal.close}
 						categories={categories}
 					/>
 				</Modal>

@@ -62,7 +62,7 @@ export default async function DashBoard({ searchParams }) {
 					</div>
 				</div>
 			</section>
-			<QuickEntryButton categories={categories} />
+			<QuickEntryButton />
 		</main>
 	)
 }

@@ -3,7 +3,7 @@
 import { useFormAction } from '../hooks/useFormActions'
 import { createLiability } from '@/app/actions/liabilities'
 import { LIABILITY_TYPES } from '@/lib/constants/liability-types'
-import { useModal } from '@/app/providers/GlobalProvider'
+import { useModal, MODALS } from '@/app/providers/GlobalProvider'
 
 import {
 	Form,
@@ -17,7 +17,7 @@ import {
 } from '@/components/Form'
 
 export default function LiabilitiesForm() {
-	const { closeLiabilityModal } = useModal()
+	const { close: closeLiabilityModal } = useModal(MODALS.LIABILITY)
 
 	const { formAction, isPending, error } = useFormAction(
 		createLiability,

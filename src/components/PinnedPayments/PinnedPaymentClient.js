@@ -1,6 +1,6 @@
 'use client'
 
-import { useModal, useMount } from '@/app/providers/GlobalProvider'
+import { useModal, MODALS } from '@/app/providers/GlobalProvider'
 
 import { PinIcon } from 'lucide-react'
 
@@ -11,8 +11,7 @@ import PinnedPaymentRow from './PinnedPaymentRow'
 import styles from './PinnedPayment.module.scss'
 
 export default function PinnedPaymentClient({ pinnedPayments = [] }) {
-	const { showPinnedModal, openPinnedModal, closePinnedModal } = useModal()
-	const { mounted } = useMount()
+	const { isOpen, open, close } = useModal(MODALS.PINNED)
 
 	return (
 		<>
@@ -25,7 +24,7 @@ export default function PinnedPaymentClient({ pinnedPayments = [] }) {
 					<button
 						type="button"
 						className={styles.pinButton}
-						onClick={openPinnedModal}>
+						onClick={open}>
 						<PinIcon strokeWidth={1.5} />
 						Pin
 					</button>
@@ -46,9 +45,8 @@ export default function PinnedPaymentClient({ pinnedPayments = [] }) {
 			</section>
 
 			<Modal
-				showModal={showPinnedModal}
-				closeModal={closePinnedModal}
-				mounted={mounted}>
+				showModal={isOpen}
+				closeModal={close}>
 				<PinnedPaymentForm />
 			</Modal>
 		</>

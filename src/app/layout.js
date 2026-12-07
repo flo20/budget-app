@@ -1,5 +1,5 @@
 import './globals.css'
-import ThemeProvider from './providers/GlobalProvider'
+import GlobalProvider from './providers/GlobalProvider'
 
 export const metadata = {
 	title: 'TALLY',
@@ -32,7 +32,7 @@ export default function RootLayout({ children }) {
 				<script dangerouslySetInnerHTML={{ __html: themeScript }} />
 			</head>
 			<body>
-				<ThemeProvider>{children}</ThemeProvider>
+				<GlobalProvider>{children}</GlobalProvider>
 			</body>
 		</html>
 	)

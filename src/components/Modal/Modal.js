@@ -1,11 +1,16 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useId } from 'react'
 import { createPortal } from 'react-dom'
+import { useIsClient } from '@/components/hooks/useIsClient'
+import { ModalTitleContext } from './ModalTitleContext'
 
 import styles from './Modal.module.scss'
 
-export default function Modal({ showModal, closeModal, mounted, children }) {
+export default function Modal({ showModal, closeModal, children }) {
+	const isClient = useIsClient()
+	const titleId = useId()
+
 	useEffect(() => {
 		if (!showModal) return
 
@@ -31,7 +36,7 @@ export default function Modal({ showModal, closeModal, mounted, children }) {
 		}
 	}, [showModal, closeModal])
 
-	if (!showModal || !mounted) return null
+	if (!showModal || !isClient) return null
 	return createPortal(
 		<div
 			onClick={closeModal}
@@ -40,9 +45,11 @@ export default function Modal({ showModal, closeModal, mounted, children }) {
 				onClick={(e) => e.stopPropagation()}
 				className={styles.dialog}
 				role="dialog"
-				aria-labelledby="modal-title"
+				aria-labelledby={titleId}
 				aria-modal="true">
-				{children}
+				<ModalTitleContext.Provider value={titleId}>
+					{children}
+				</ModalTitleContext.Provider>
 			</div>
 		</div>,
 		document.body,

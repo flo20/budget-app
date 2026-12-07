@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 import { useFormAction } from '../hooks/useFormActions'
-import { useModal } from '@/app/providers/GlobalProvider'
+import { useModal, MODALS } from '@/app/providers/GlobalProvider'
 import { createPinPayment } from '@/app/actions/pins'
 import { localDate } from '@/lib/utils/date'
 
@@ -22,7 +22,7 @@ import styles from './PinnedPayment.module.scss'
 export default function PinnedPaymentForm() {
 	const [dueDate, setDueDate] = useState(() => localDate())
 
-	const { closePinnedModal } = useModal()
+	const { close: closePinnedModal } = useModal(MODALS.PINNED)
 
 	const { formAction, isPending, error } = useFormAction(
 		createPinPayment,

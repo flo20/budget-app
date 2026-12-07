@@ -2,16 +2,14 @@
 
 import { Plus } from 'lucide-react'
 
-import { useModal, useMount } from '@/app/providers/GlobalProvider'
+import { useModal, MODALS } from '@/app/providers/GlobalProvider'
 import LiabilitiesForm from './LiabilitiesForm'
 import Modal from '../Modal/Modal'
 
 import styles from './Liabilities.module.scss'
 
 export default function LiabilitiesHeader() {
-	const { showLiabilityModal, openLiabilityModal, closeLiabilityModal } =
-		useModal()
-	const { mounted } = useMount()
+	const { isOpen, open, close } = useModal(MODALS.LIABILITY)
 
 	return (
 		<>
@@ -20,15 +18,14 @@ export default function LiabilitiesHeader() {
 				<button
 					type="button"
 					className={styles.addButton}
-					onClick={openLiabilityModal}>
+					onClick={open}>
 					<Plus />
 					<span>Liability</span>
 				</button>
 			</header>
 			<Modal
-				showModal={showLiabilityModal}
-				closeModal={closeLiabilityModal}
-				mounted={mounted}>
+				showModal={isOpen}
+				closeModal={close}>
 				<LiabilitiesForm />
 			</Modal>
 		</>

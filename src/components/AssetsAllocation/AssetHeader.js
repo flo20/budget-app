@@ -1,6 +1,6 @@
 'use client'
 
-import { useModal, useMount } from '@/app/providers/GlobalProvider'
+import { useModal, MODALS } from '@/app/providers/GlobalProvider'
 import { Plus } from 'lucide-react'
 
 import AssetForm from './AssetForm'
@@ -9,8 +9,7 @@ import Modal from '../Modal/Modal'
 import styles from './AssetAllocation.module.scss'
 
 export default function AssetHeader() {
-	const { showAssetModal, openAssetModal, closeAssetModal } = useModal()
-	const { mounted } = useMount()
+	const { isOpen, open, close } = useModal(MODALS.ASSET)
 
 	return (
 		<>
@@ -19,15 +18,14 @@ export default function AssetHeader() {
 				<button
 					type="button"
 					className={styles.addButton}
-					onClick={openAssetModal}>
+					onClick={open}>
 					<Plus />
 					<span>Asset</span>
 				</button>
 			</header>
 			<Modal
-				showModal={showAssetModal}
-				closeModal={closeAssetModal}
-				mounted={mounted}>
+				showModal={isOpen}
+				closeModal={close}>
 				<AssetForm />
 			</Modal>
 		</>

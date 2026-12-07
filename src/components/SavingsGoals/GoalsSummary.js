@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 import { formatCurrency } from '@/lib/utils/format'
 import { getGoalIcon, getProgress } from '@/lib/constants/saving-goals'
-import { useModal, useMount } from '@/app/providers/GlobalProvider'
+import { useModal, MODALS } from '@/app/providers/GlobalProvider'
 import { Plus, Check, ChevronDown, ChevronUp } from 'lucide-react'
 
 import ContributeForm from './ContributeForm'
@@ -19,8 +19,7 @@ export default function GoalsSummary({ goals }) {
 	const [contributionGoalId, setContributionGoalId] = useState(null)
 	const [showCompleted, setShowCompleted] = useState(false)
 
-	const { openGoalModal, closeGoalModal, showGoalModal } = useModal()
-	const { mounted } = useMount()
+	const goalModal = useModal(MODALS.GOAL)
 
 	const activeGoals = goals.filter((goal) => goal.status === 'active')
 	const completedGoals = goals.filter((goal) => goal.status === 'completed')
@@ -42,16 +41,15 @@ export default function GoalsSummary({ goals }) {
 				<button
 					type="button"
 					className={styles.newGoalButton}
-					onClick={openGoalModal}>
+					onClick={goalModal.open}>
 					<Plus />
 					<span>New goal</span>
 				</button>
 			</header>
 
 			<Modal
-				showModal={showGoalModal}
-				closeModal={closeGoalModal}
-				mounted={mounted}>
+				showModal={goalModal.isOpen}
+				closeModal={goalModal.close}>
 				<GoalForm />
 			</Modal>
 

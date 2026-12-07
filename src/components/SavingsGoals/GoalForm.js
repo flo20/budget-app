@@ -7,7 +7,7 @@ import {
 	SAVINGS_GOAL_CATEGORIES,
 } from '@/lib/constants/saving-goals'
 import { createSavingsGoal } from '@/app/actions/savings-goals'
-import { useModal } from '@/app/providers/GlobalProvider'
+import { useModal, MODALS } from '@/app/providers/GlobalProvider'
 import { useFormAction } from '../hooks/useFormActions'
 
 import {
@@ -26,7 +26,7 @@ export default function GoalForm() {
 
 	const isCustomCategory = selectedCategory === CUSTOM_CATEGORY_OPTION
 
-	const { closeGoalModal } = useModal()
+	const { close: closeGoalModal } = useModal(MODALS.GOAL)
 
     const { formAction, isPending, error } = useFormAction(
 			createSavingsGoal,
