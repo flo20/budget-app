@@ -1,0 +1,21 @@
+# Fails any pull request into main that doesn't come from this repo's staging branch.
+name: Branch policy
+
+on:
+  pull_request:
+    branches: [main]
+
+# This check doesn't need to read or change anything.
+permissions: {}
+
+jobs:
+  from-staging:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only allow PRs from staging into main
+        if: github.head_ref != 'staging' || github.event.pull_request.head.repo.full_name != github.repository
+        env:
+          SOURCE_BRANCH: ${{ github.head_ref }}
+        run: |
+          echo "::error::Pull requests into main must come from staging, not '$SOURCE_BRANCH'."
+          exit 1
