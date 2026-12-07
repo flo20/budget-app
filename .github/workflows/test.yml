@@ -1,0 +1,44 @@
+# Runs the unit tests and the linter on GitHub's servers,
+# so problems are caught before anything is merged.
+name: Tests
+
+on:
+  # Every pull request into staging or main
+  pull_request:
+    branches: [staging, main]
+  # Every push (including merges) to staging or main
+  push:
+    branches: [staging, main]
+
+# This workflow only needs to read the code.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Download the repository's code onto the runner
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      # 2. Install Node.js (same major version as local development)
+      #    and cache downloaded npm packages between runs
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      # 3. Install exact dependency versions from package-lock.json
+      - name: Install dependencies
+        run: npm ci
+
+      # 4. Run the linter
+      - name: Lint
+        run: npm run lint
+
+      # 5. Run every test once (no watch mode)
+      - name: Run tests
+        run: npx vitest run
