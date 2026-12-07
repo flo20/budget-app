@@ -1,3 +1,5 @@
+import { roundToCents } from "../utils/number"
+
 export function buildBudgetSummary(budgets, transactions) {
 	const spendingByCategory = transactions.reduce((totals, transaction) => {
 		const category = transaction.category
@@ -9,8 +11,7 @@ export function buildBudgetSummary(budgets, transactions) {
 
 		const currentCategoryTotal =
 			totals[category] === undefined ? 0 : totals[category]
-		const newCategoryTotal = currentCategoryTotal + amount
-
+		const newCategoryTotal = roundToCents(currentCategoryTotal + amount)
 		totals[category] = newCategoryTotal
 
 		return totals
