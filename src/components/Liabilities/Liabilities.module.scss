@@ -329,3 +329,9 @@
 		letter-spacing: 0.11em;
 	}
 }
+
+// Wraps DeleteButton in a <form> without adding a layout box,
+// so the button stays a direct flex item of .liabilityTop.
+.deleteForm {
+	display: contents;
+}

@@ -157,7 +157,7 @@ export async function updateAsset(_previousState, formData) {
 	}
 }
 
-export async function deleteAsset(formData) {
+export async function deleteAsset(_previousState, formData) {
 	const { supabase, user } = await requireUser()
 
 	const assetId = formData.get('assetId')

@@ -3,10 +3,11 @@
 import Link from 'next/link'
 
 import { createBudgetNotes } from '@/app/actions/budget-notes'
+import { useFormAction } from '../hooks/useFormActions'
 import { changeMonth } from '@/lib/utils/month'
 import { formatMonth } from '@/lib/utils/format'
 
-import { FormInput, FormButton } from '@/components/Form'
+import { FormInput, FormButton, FormError } from '@/components/Form'
 
 import { Plus, ChevronLeft, ChevronRight } from 'lucide-react'
 
@@ -15,6 +16,8 @@ import styles from './Notes.module.scss'
 export default function NotesClient({ notes, budgetMonth }) {
 	const previousMonth = changeMonth(budgetMonth, -1)
 	const nextMonth = changeMonth(budgetMonth, 1)
+
+	const { formAction, isPending, error } = useFormAction(createBudgetNotes)
 
 	return (
 		<>
@@ -46,7 +49,7 @@ export default function NotesClient({ notes, budgetMonth }) {
 				</nav>
 			</header>
 			<form
-				action={createBudgetNotes}
+				action={formAction}
 				className={styles.addForm}>
 				<input
 					type="hidden"
@@ -74,10 +77,12 @@ export default function NotesClient({ notes, budgetMonth }) {
 					type="submit"
 					variant="icon"
 					className={styles.addButton}
+					disabled={isPending}
 					aria-label="Add budget note">
 					<Plus />
 				</FormButton>
 			</form>
+			<FormError error={error} />
 		</>
 	)
 }

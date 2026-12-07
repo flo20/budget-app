@@ -103,7 +103,7 @@ export async function setBudgetAllocation(_previousState, formData) {
 	}
 }
 
-export async function updateCategoryBudget(formData) {
+export async function updateCategoryBudget(_previousState, formData) {
 	const { supabase, user } = await requireUser()
 
 	const budgetId = formData.get('budgetId')
@@ -164,8 +164,10 @@ export async function updateCategoryBudget(formData) {
 	}
 }
 
-export async function removeCategoryAllocation(budgetId) {
+export async function removeCategoryAllocation(_previousState, formData) {
 	const { supabase, user } = await requireUser()
+
+	const budgetId = formData.get('budgetId')
 
 	if (!budgetId) {
 		return {

@@ -1,14 +1,19 @@
+'use client'
+
 import { formatCurrency, formatPercentage } from '@/lib/utils/format'
 import { deleteAsset } from '@/app/actions/assets'
 import { getAssetIcon } from '@/lib/constants/asset-allocation'
+import { useFormAction } from '../hooks/useFormActions'
 
-import { Form, FormButton } from '@/components/Form'
+import { Form, FormButton, FormError } from '@/components/Form'
 
 import { Pencil, Trash2 } from 'lucide-react'
 
 import styles from './AssetAllocation.module.scss'
 
 export function AssetRow({ holding, onEdit }) {
+	const { formAction, isPending, error } = useFormAction(deleteAsset)
+
 	return (
 		<>
 			<div className={styles.holdingInfo}>
@@ -45,7 +50,7 @@ export function AssetRow({ holding, onEdit }) {
 					</button>
 
 					<Form
-						action={deleteAsset}
+						action={formAction}
 						className={styles.deleteForm}>
 						<input
 							type="hidden"
@@ -56,10 +61,12 @@ export function AssetRow({ holding, onEdit }) {
 						<FormButton
 							type="submit"
 							className={styles.deleteButton}
+							disabled={isPending}
 							aria-label={`Delete ${holding.name}`}>
 							<Trash2 />
 						</FormButton>
 					</Form>
+					<FormError error={error} />
 				</div>
 			</div>
 		</>

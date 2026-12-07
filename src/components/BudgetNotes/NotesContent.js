@@ -4,8 +4,9 @@ import { Check, Trash2 } from 'lucide-react'
 
 import { formatTimestamp, formatMonth } from '@/lib/utils/format'
 import { deleteBudgetNote, toggleBudgetNote } from '@/app/actions/budget-notes'
+import { useFormAction } from '../hooks/useFormActions'
 
-import {FormButton} from '@/components/Form'
+import { FormButton, FormError } from '@/components/Form'
 
 import EditNotes from './EditNotes'
 
@@ -28,39 +29,7 @@ export default function NotesContent({ notes, budgetMonth }) {
 				<li
 					key={note.id}
 					className={note.is_resolved ? styles.resolved : ''}>
-					<form
-						action={toggleBudgetNote}
-						className={styles.toggleForm}>
-						<input
-							type="hidden"
-							name="noteId"
-							value={note.id}
-						/>
-
-						<input
-							type="hidden"
-							name="notebudgetMonth"
-							value={budgetMonth}
-						/>
-
-						<input
-							type="hidden"
-							name="resolved"
-							value={String(!note.is_resolved)}
-						/>
-
-						<button
-							type="submit"
-							className={styles.checkbox}
-							aria-pressed={note.is_resolved}
-							aria-label={
-								note.is_resolved
-									? `Mark ${note.content} unresolved`
-									: `Mark ${note.content} resolved`
-							}>
-							{note.is_resolved && <Check aria-hidden="true" />}
-						</button>
-					</form>
+					<ToggleNoteButton note={note} />
 
 					<div className={styles.noteContent}>
 						<EditNotes note={note} />
@@ -77,29 +46,72 @@ export default function NotesContent({ notes, budgetMonth }) {
 						</time>
 					</div>
 
-					<form action={deleteBudgetNote}>
-						<input
-							type="hidden"
-							name="noteId"
-							value={note.id}
-						/>
-
-						<input
-							type="hidden"
-							name="notebudgetMonth"
-							value={budgetMonth}
-						/>
-
-						<FormButton
-							type="submit"
-							variant="icon"
-							className={styles.deleteButton}
-							aria-label={`Delete ${note.content}`}>
-							<Trash2 aria-hidden="true" />
-						</FormButton>
-					</form>
+					<DeleteNoteButton note={note} />
 				</li>
 			))}
 		</ul>
+	)
+}
+
+// Hooks can't be called inside .map(), so each per-row action is its own component.
+function ToggleNoteButton({ note }) {
+	const { formAction, isPending, error } = useFormAction(toggleBudgetNote)
+
+	return (
+		<form
+			action={formAction}
+			className={styles.toggleForm}>
+			<input
+				type="hidden"
+				name="noteId"
+				value={note.id}
+			/>
+
+			<input
+				type="hidden"
+				name="resolved"
+				value={String(!note.is_resolved)}
+			/>
+
+			<button
+				type="submit"
+				className={styles.checkbox}
+				disabled={isPending}
+				aria-pressed={note.is_resolved}
+				aria-label={
+					note.is_resolved
+						? `Mark ${note.content} unresolved`
+						: `Mark ${note.content} resolved`
+				}>
+				{note.is_resolved && <Check aria-hidden="true" />}
+			</button>
+
+			<FormError error={error} />
+		</form>
+	)
+}
+
+function DeleteNoteButton({ note }) {
+	const { formAction, isPending, error } = useFormAction(deleteBudgetNote)
+
+	return (
+		<form action={formAction}>
+			<input
+				type="hidden"
+				name="noteId"
+				value={note.id}
+			/>
+
+			<FormButton
+				type="submit"
+				variant="icon"
+				className={styles.deleteButton}
+				disabled={isPending}
+				aria-label={`Delete ${note.content}`}>
+				<Trash2 aria-hidden="true" />
+			</FormButton>
+
+			<FormError error={error} />
+		</form>
 	)
 }

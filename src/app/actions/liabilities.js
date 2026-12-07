@@ -112,8 +112,10 @@ export async function createLiability(_previousState, formData) {
 	}
 }
 
-export async function deleteLiability(liabilityId) {
+export async function deleteLiability(_previousState, formData) {
 	const { supabase, user } = await requireUser()
+
+	const liabilityId = formData.get('liabilityId')
 
 	if (!liabilityId) {
 		return {

@@ -1,28 +1,35 @@
 'use client'
 
 import { deleteLiability } from '@/app/actions/liabilities'
+import { useFormAction } from '../hooks/useFormActions'
+import { FormError } from '@/components/Form'
 
 import { Trash2 } from 'lucide-react'
 
 import styles from './Liabilities.module.scss'
 
 export default function DeleteButton({ liability }) {
-	async function handleDelete(liability) {
-		const result = await deleteLiability(liability)
-
-		if (!result?.success) {
-			console.error(result.error)
-			return
-		}
-	}
+	const { formAction, isPending, error } = useFormAction(deleteLiability)
 
 	return (
-		<button
-			className={styles.deleteButton}
-			key={liability.id}
-			onClick={() => handleDelete(liability.id)}
-			aria-label={`Delete ${liability.label}`}>
-			<Trash2 />
-		</button>
+		<form
+			action={formAction}
+			className={styles.deleteForm}>
+			<input
+				type="hidden"
+				name="liabilityId"
+				value={liability.id}
+			/>
+
+			<button
+				type="submit"
+				className={styles.deleteButton}
+				disabled={isPending}
+				aria-label={`Delete ${liability.name}`}>
+				<Trash2 />
+			</button>
+
+			<FormError error={error} />
+		</form>
 	)
 }

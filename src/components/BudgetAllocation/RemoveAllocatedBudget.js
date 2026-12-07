@@ -1,24 +1,33 @@
 'use client'
 
 import { removeCategoryAllocation } from '@/app/actions/budget-allocations'
+import { useFormAction } from '../hooks/useFormActions'
+import { FormError } from '@/components/Form'
 
 import styles from './BudgetAllocation.module.scss'
 
 export default function RemoveAllocatedBudget({ category }) {
-	async function handleRemove() {
-		const result = await removeCategoryAllocation(category.id)
-
-		if (!result.success) {
-			console.error(result.error)
-		}
-	}
+	const { formAction, isPending, error } = useFormAction(
+		removeCategoryAllocation,
+	)
 
 	return (
-		<button
-			type="button"
-			className={styles.removeButton}
-			onClick={handleRemove}>
-			Remove
-		</button>
+		<form action={formAction}>
+			<input
+				type="hidden"
+				name="budgetId"
+				value={category.id}
+			/>
+
+			<button
+				type="submit"
+				className={styles.removeButton}
+				disabled={isPending}
+				aria-label={`Remove ${category.category} budget`}>
+				{isPending ? 'Removing...' : 'Remove'}
+			</button>
+
+			<FormError error={error} />
+		</form>
 	)
 }
