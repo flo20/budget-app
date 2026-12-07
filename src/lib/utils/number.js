@@ -13,3 +13,7 @@ export function getOptionalNumber(formData, fieldName) {
 
 	return Number(value)
 }
+
+export function roundToCents(value) {
+	return Math.round(value * 100) / 100
+}
