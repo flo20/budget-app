@@ -181,7 +181,7 @@ export function getSpendingPaceData({
 	const remainingBudget = monthlyBudget - totalSpent
 
 	const remainingDays = isCurrentMonth
-		? Math.max(daysInMonth - currentDay, 0)
+		? Math.max(daysInMonth - currentDay + 1, 0)
 		: 0
 
 	const safePerDay =
