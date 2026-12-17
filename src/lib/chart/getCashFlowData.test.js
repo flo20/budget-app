@@ -70,23 +70,68 @@ describe('getCashFlowData', () => {
 		expect(june).toMatchObject({ income: 1000, expense: 1400, net: -400 })
 	})
 
-	it('ignores transactions outside the 6-month window', ()=>{
-        const { cashFlowData, cashFlowMetrics } = getCashFlowData({
-					endMonth: '2026-06-01',
-					transactions: [
-						expense('2025-12-15', 100), 
-						expense('2026-03-15', 200), 
-						expense('2026-07-15', 400), 
-					],
-				})
+	it('ignores transactions outside the 6-month window', () => {
+		const { cashFlowData, cashFlowMetrics } = getCashFlowData({
+			endMonth: '2026-06-01',
+			transactions: [
+				expense('2025-12-15', 100),
+				expense('2026-03-15', 200),
+				expense('2026-07-15', 400),
+			],
+		})
 
-				expect(cashFlowMetrics.totalExpense).toBe(200)
-				expect(cashFlowData).toHaveLength(6)
-    })
+		expect(cashFlowMetrics.totalExpense).toBe(200)
+		expect(cashFlowData).toHaveLength(6)
+	})
 
-	// it.todo('respects a custom monthsToShow')
-	// it.todo('reports current, previous and total figures in cashFlowMetrics')
-	// it.todo('reports a previousMonthNet of 0 when only one month is shown')
+	it('respects a custom monthsToShow', () => {
+		const { cashFlowData } = getCashFlowData({
+			endMonth: '2026-06-01',
+			monthsToShow: 3,
+		})
+
+		expect(cashFlowData.map((month) => month.key)).toEqual([
+			'2026-04',
+			'2026-05',
+			'2026-06',
+		])
+	})
+
+	it('reports current, previous and total figures in cashFlowMetrics', () => {
+		const { cashFlowMetrics } = getCashFlowData({
+			endMonth: '2026-06-01',
+			transactions: [
+				income('2026-06-01', 3200),
+				expense('2026-06-10', 1200),
+				expense('2026-06-20', '300'),
+				income('2026-05-01', 2500),
+				expense('2026-04-10', 400),
+			],
+		})
+
+		expect(cashFlowMetrics).toEqual({
+			currentIncome: 3200, // June
+			currentExpense: 1500, // June: 1200 + 300
+			netCashFlow: 1700, // June: 3200 - 1500
+			previousMonthNet: 2500, // May: 2500 - 0
+			totalIncome: 5700, // 3200 + 2500
+			totalExpense: 1900, // 1500 + 400
+		})
+	})
+
+	it(
+		'reports a previousMonthNet of 0 when only one month is shown',
+		() => {
+			const { cashFlowMetrics } = getCashFlowData({
+				endMonth: '2026-06-01',
+				monthsToShow: 1,
+				transactions: [income('2026-06-01', 1000), expense('2026-06-10', 300)],
+			})
+
+			expect(cashFlowMetrics.previousMonthNet).toBe(0)
+			expect(cashFlowMetrics.netCashFlow).toBe(700)
+		},
+	)
 })
 
 // describe('getCashFlowDateRange', () => {
