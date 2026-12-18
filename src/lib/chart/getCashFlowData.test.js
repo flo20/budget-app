@@ -119,22 +119,41 @@ describe('getCashFlowData', () => {
 		})
 	})
 
-	it(
-		'reports a previousMonthNet of 0 when only one month is shown',
-		() => {
-			const { cashFlowMetrics } = getCashFlowData({
-				endMonth: '2026-06-01',
-				monthsToShow: 1,
-				transactions: [income('2026-06-01', 1000), expense('2026-06-10', 300)],
-			})
+	it('reports a previousMonthNet of 0 when only one month is shown', () => {
+		const { cashFlowMetrics } = getCashFlowData({
+			endMonth: '2026-06-01',
+			monthsToShow: 1,
+			transactions: [income('2026-06-01', 1000), expense('2026-06-10', 300)],
+		})
 
-			expect(cashFlowMetrics.previousMonthNet).toBe(0)
-			expect(cashFlowMetrics.netCashFlow).toBe(700)
-		},
-	)
+		expect(cashFlowMetrics.previousMonthNet).toBe(0)
+		expect(cashFlowMetrics.netCashFlow).toBe(700)
+	})
 })
 
-// describe('getCashFlowDateRange', () => {
-// 	it.todo('returns a start date 6 months back and an end date one month ahead')
-// 	it.todo('rolls over into the next year in December')
-// })
+describe('getCashFlowDateRange', () => {
+	it('returns a start date 6 months back and an end date one month ahead', () => {
+		expect(getCashFlowDateRange('2026-03-01')).toEqual({
+			startDate: '2025-10-01',
+			endDate: '2026-04-01',
+		})
+	})
+	it('rolls over into the next year in December', () => {
+		expect(getCashFlowDateRange('2026-12-01')).toEqual({
+			startDate: '2026-07-01',
+			endDate: '2027-01-01',
+		})
+	})
+
+	it('fetches exactly the months that getCashFlowData shows', () => {
+		const budgetMonth = '2026-03-01'
+
+		const { startDate, endDate } = getCashFlowDateRange(budgetMonth)
+		const { cashFlowData } = getCashFlowData({ endMonth: budgetMonth })
+
+		expect(cashFlowData[0].key).toBe(startDate.slice(0, 7))
+
+		expect(cashFlowData.at(-1).key).toBe('2026-03')
+		expect(endDate).toBe('2026-04-01')
+	})
+})
